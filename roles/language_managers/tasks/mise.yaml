@@ -9,7 +9,7 @@
   when: not is_mac
   ansible.builtin.get_url:
     url: https://mise.run
-    dest: /tmp/mise_install.sh
+    dest: "{{ tmp_dir }}/mise_install.sh"
     mode: "0755"
   register: language_managers_mise_download
 
@@ -17,9 +17,9 @@
   when: not is_mac and language_managers_mise_download is succeeded
   ansible.builtin.shell: |
     set -o pipefail
-    /tmp/mise_install.sh
+    {{ tmp_dir }}/mise_install.sh
   args:
-    creates: "{{ ansible_facts['user_dir'] }}/.local/bin/mise"
+    creates: "{{ user_home }}/.local/bin/mise"
     executable: /bin/bash
 
 - name: Create mise profile

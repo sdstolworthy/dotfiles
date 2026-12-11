@@ -4,13 +4,13 @@
   block:
     - name: Create fonts directory
       ansible.builtin.file:
-        path: "{{ ansible_env.HOME }}/Library/Fonts/NerdFonts"
+        path: "{{ user_home }}/Library/Fonts/NerdFonts"
         state: directory
         mode: "0755"
 
     - name: Check if FiraCode already installed
       ansible.builtin.stat:
-        path: "{{ ansible_env.HOME }}/Library/Fonts/NerdFonts/FiraCodeNerdFontMono-Regular.ttf"
+        path: "{{ user_home }}/Library/Fonts/NerdFonts/FiraCodeNerdFontMono-Regular.ttf"
       register: fonts_firacode_mac_check
 
     - name: Install FiraCode Nerd Font
@@ -19,23 +19,23 @@
         - name: Download FiraCode Nerd Font
           ansible.builtin.get_url:
             url: "{{ fonts_firacode_url }}"
-            dest: /tmp/FiraCode.zip
+            dest: "{{ tmp_dir }}/FiraCode.zip"
             mode: "0644"
 
         - name: Extract FiraCode Nerd Font
           ansible.builtin.unarchive:
-            src: /tmp/FiraCode.zip
-            dest: "{{ ansible_env.HOME }}/Library/Fonts/NerdFonts"
+            src: "{{ tmp_dir }}/FiraCode.zip"
+            dest: "{{ user_home }}/Library/Fonts/NerdFonts"
             remote_src: true
 
         - name: Cleanup FiraCode zip
           ansible.builtin.file:
-            path: /tmp/FiraCode.zip
+            path: "{{ tmp_dir }}/FiraCode.zip"
             state: absent
 
     - name: Check if Monaspace already installed
       ansible.builtin.stat:
-        path: "{{ ansible_env.HOME }}/Library/Fonts/NerdFonts/MonaspiceArNerdFontMono-Regular.otf"
+        path: "{{ user_home }}/Library/Fonts/NerdFonts/MonaspiceArNerdFontMono-Regular.otf"
       register: fonts_monaspace_mac_check
 
     - name: Install Monaspace Nerd Font
@@ -44,18 +44,18 @@
         - name: Download Monaspace Nerd Font
           ansible.builtin.get_url:
             url: "{{ fonts_monaspace_url }}"
-            dest: /tmp/Monaspace.zip
+            dest: "{{ tmp_dir }}/Monaspace.zip"
             mode: "0644"
 
         - name: Extract Monaspace Nerd Font
           ansible.builtin.unarchive:
-            src: /tmp/Monaspace.zip
-            dest: "{{ ansible_env.HOME }}/Library/Fonts/NerdFonts"
+            src: "{{ tmp_dir }}/Monaspace.zip"
+            dest: "{{ user_home }}/Library/Fonts/NerdFonts"
             remote_src: true
 
         - name: Cleanup Monaspace zip
           ansible.builtin.file:
-            path: /tmp/Monaspace.zip
+            path: "{{ tmp_dir }}/Monaspace.zip"
             state: absent
 
 - name: Install FiraCode Nerd Font (Linux)
@@ -87,13 +87,13 @@
         - name: Download FiraCode Nerd Font
           ansible.builtin.get_url:
             url: "{{ fonts_firacode_url }}"
-            dest: /tmp/FiraCode.zip
+            dest: "{{ tmp_dir }}/FiraCode.zip"
             mode: "0644"
 
         - name: Extract FiraCode Nerd Font
           become: "{{ should_become }}"
           ansible.builtin.unarchive:
-            src: /tmp/FiraCode.zip
+            src: "{{ tmp_dir }}/FiraCode.zip"
             dest: /usr/local/share/fonts/FiraCodeNerdFont
             remote_src: true
 
@@ -104,7 +104,7 @@
 
         - name: Cleanup downloaded zip
           ansible.builtin.file:
-            path: /tmp/FiraCode.zip
+            path: "{{ tmp_dir }}/FiraCode.zip"
             state: absent
 
   rescue:
@@ -114,7 +114,7 @@
 
     - name: Cleanup on failure
       ansible.builtin.file:
-        path: /tmp/FiraCode.zip
+        path: "{{ tmp_dir }}/FiraCode.zip"
         state: absent
       failed_when: false
 
@@ -139,13 +139,13 @@
         - name: Download Monaspace Nerd Font
           ansible.builtin.get_url:
             url: "{{ fonts_monaspace_url }}"
-            dest: /tmp/Monaspace.zip
+            dest: "{{ tmp_dir }}/Monaspace.zip"
             mode: "0644"
 
         - name: Extract Monaspace Nerd Font
           become: "{{ should_become }}"
           ansible.builtin.unarchive:
-            src: /tmp/Monaspace.zip
+            src: "{{ tmp_dir }}/Monaspace.zip"
             dest: /usr/local/share/fonts/MonaspaceNerdFont
             remote_src: true
 
@@ -156,7 +156,7 @@
 
         - name: Cleanup downloaded zip
           ansible.builtin.file:
-            path: /tmp/Monaspace.zip
+            path: "{{ tmp_dir }}/Monaspace.zip"
             state: absent
 
   rescue:
@@ -166,6 +166,6 @@
 
     - name: Cleanup on failure
       ansible.builtin.file:
-        path: /tmp/Monaspace.zip
+        path: "{{ tmp_dir }}/Monaspace.zip"
         state: absent
       failed_when: false

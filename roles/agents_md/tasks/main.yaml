@@ -1,56 +1,56 @@
 ---
 - name: Create kiro steering directory
   ansible.builtin.file:
-    path: "{{ ansible_facts['user_dir'] }}/.kiro/steering"
+    path: "{{ user_home }}/.kiro/steering"
     state: directory
     mode: "0755"
 
 - name: Create gemini config directory
   ansible.builtin.file:
-    path: "{{ ansible_facts['user_dir'] }}/.gemini"
+    path: "{{ user_home }}/.gemini"
     state: directory
     mode: "0755"
 
 - name: Symlink AGENTS.md to kiro steering
   ansible.builtin.file:
     src: "{{ playbook_dir }}/../roles/agents_md/files/AGENTS.md"
-    dest: "{{ ansible_facts['user_dir'] }}/.kiro/steering/AGENTS.md"
+    dest: "{{ user_home }}/.kiro/steering/AGENTS.md"
     state: link
 
 - name: Symlink AGENTS.md to gemini as GEMINI.md
   ansible.builtin.file:
     src: "{{ playbook_dir }}/../roles/agents_md/files/AGENTS.md"
-    dest: "{{ ansible_facts['user_dir'] }}/.gemini/GEMINI.md"
+    dest: "{{ user_home }}/.gemini/GEMINI.md"
     state: link
 
 - name: Create claude config directory
   ansible.builtin.file:
-    path: "{{ ansible_facts['user_dir'] }}/.claude"
+    path: "{{ user_home }}/.claude"
     state: directory
     mode: "0755"
 
 - name: Symlink AGENTS.md to claude as CLAUDE.md
   ansible.builtin.file:
     src: "{{ playbook_dir }}/../roles/agents_md/files/AGENTS.md"
-    dest: "{{ ansible_facts['user_dir'] }}/.claude/CLAUDE.md"
+    dest: "{{ user_home }}/.claude/CLAUDE.md"
     state: link
 
 - name: Create copilot config directory
   ansible.builtin.file:
-    path: "{{ ansible_facts['user_dir'] }}/.copilot"
+    path: "{{ user_home }}/.copilot"
     state: directory
     mode: "0755"
 
 - name: Symlink AGENTS.md to copilot instructions
   ansible.builtin.file:
     src: "{{ playbook_dir }}/../roles/agents_md/files/AGENTS.md"
-    dest: "{{ ansible_facts['user_dir'] }}/.copilot/copilot-instructions.md"
+    dest: "{{ user_home }}/.copilot/copilot-instructions.md"
     state: link
 
 - name: Ensure COPILOT_CUSTOM_INSTRUCTIONS_DIRS is set in profile.d
   when: profile_profiled_directory is defined
   ansible.builtin.copy:
     content: |
-      export COPILOT_CUSTOM_INSTRUCTIONS_DIRS="{{ ansible_facts['user_dir'] }}/.copilot"
+      export COPILOT_CUSTOM_INSTRUCTIONS_DIRS="{{ user_home }}/.copilot"
     dest: "{{ profile_profiled_directory }}/copilot.sh"
     mode: "0644"

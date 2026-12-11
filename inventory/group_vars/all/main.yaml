@@ -2,5 +2,8 @@
 is_mac: "{{ ansible_facts['os_family'] | lower == 'darwin' }}"
 has_display: "{{ is_mac or lookup('env', 'DISPLAY') != '' or lookup('env', 'WAYLAND_DISPLAY') != '' }}"
 should_become: "{{ is_mac | bool == false }}"
+tmp_dir: "{{ lookup('ansible.builtin.env', 'TMPDIR') | default('/tmp', true) }}"
 full_name: "{{ _full_name | default(lookup('ansible.builtin.env', 'FULL_NAME'), true) }}"
 email_address: "{{ _email_address | default(lookup('ansible.builtin.env', 'EMAIL'), true) }}"
+# $HOME rather than the passwd entry: on Termux, user_dir is /data, outside the app sandbox
+user_home: "{{ lookup('ansible.builtin.env', 'HOME') }}"

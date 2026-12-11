@@ -10,7 +10,7 @@
 - name: Configure dotfiles
   hosts: all
   vars:
-    home: "{{ ansible_facts['user_dir'] }}"
+    home: "{{ user_home }}"
   roles:
     - role: profile
       tags: profile

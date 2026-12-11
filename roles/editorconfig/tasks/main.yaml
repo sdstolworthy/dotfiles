@@ -2,5 +2,5 @@
 - name: Symlink .editorconfig
   ansible.builtin.file:
     src: "{{ playbook_dir }}/../roles/editorconfig/files/editorconfig"
-    dest: "{{ ansible_facts['user_dir'] }}/.editorconfig"
+    dest: "{{ user_home }}/.editorconfig"
     state: link

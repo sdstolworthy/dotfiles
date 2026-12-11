@@ -26,25 +26,25 @@
 
     - name: Create .local/bin directory
       ansible.builtin.file:
-        path: "{{ ansible_facts['user_dir'] }}/.local/bin"
+        path: "{{ user_home }}/.local/bin"
         state: directory
         mode: "0755"
 
     - name: Download and extract zellij
       ansible.builtin.unarchive:
         src: "https://github.com/zellij-org/zellij/releases/latest/download/zellij-{{ zellij_arch }}-{{ zellij_os }}.tar.gz"
-        dest: "{{ ansible_facts['user_dir'] }}/.local/bin"
+        dest: "{{ user_home }}/.local/bin"
         remote_src: true
         mode: "0755"
 
 - name: Create zellij config directory
   ansible.builtin.file:
-    path: "{{ ansible_facts['user_dir'] }}/.config/zellij"
+    path: "{{ user_home }}/.config/zellij"
     state: directory
     mode: "0755"
 
 - name: Symlink config.kdl
   ansible.builtin.file:
     src: "{{ playbook_dir }}/../roles/zellij/files/config.kdl"
-    dest: "{{ ansible_facts['user_dir'] }}/.config/zellij/config.kdl"
+    dest: "{{ user_home }}/.config/zellij/config.kdl"
     state: link

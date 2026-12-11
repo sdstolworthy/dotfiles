@@ -2,21 +2,21 @@
 - name: Download rustup installer
   ansible.builtin.get_url:
     url: https://sh.rustup.rs
-    dest: /tmp/rustup_install.sh
+    dest: "{{ tmp_dir }}/rustup_install.sh"
     mode: "0755"
 
 - name: Install rustup
   ansible.builtin.shell: |
     set -o pipefail
-    /tmp/rustup_install.sh -y --no-modify-path
+    {{ tmp_dir }}/rustup_install.sh -y --no-modify-path
   args:
-    creates: "{{ ansible_facts['user_dir'] }}/.cargo/bin/rustup"
+    creates: "{{ user_home }}/.cargo/bin/rustup"
     executable: /bin/bash
 
 - name: Check if stable toolchain is installed
   ansible.builtin.shell: |
     set -o pipefail
-    . "{{ ansible_facts['user_dir'] }}/.cargo/env"
+    . "{{ user_home }}/.cargo/env"
     rustup toolchain list | grep -q "^stable" && echo "installed" || echo "not_installed"
   args:
     executable: /bin/bash
@@ -28,7 +28,7 @@
   when: language_managers_stable_toolchain.stdout == "not_installed"
   ansible.builtin.shell: |
     set -o pipefail
-    . "{{ ansible_facts['user_dir'] }}/.cargo/env"
+    . "{{ user_home }}/.cargo/env"
     rustup toolchain install stable
     rustup default stable
   args:

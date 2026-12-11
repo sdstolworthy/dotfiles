@@ -1,14 +1,14 @@
 ---
 - name: Ensure .gnupg directory exists
   ansible.builtin.file:
-    path: ~/.gnupg
+    path: "{{ user_home }}/.gnupg"
     state: directory
     mode: "0700"
 
 - name: Copy gpg.conf
   ansible.builtin.copy:
     src: gpg.conf
-    dest: ~/.gnupg/gpg.conf
+    dest: "{{ user_home }}/.gnupg/gpg.conf"
     mode: "0600"
 
 - name: Detect pinentry program
@@ -19,7 +19,7 @@
 - name: Template gpg-agent.conf
   ansible.builtin.template:
     src: gpg-agent.conf.j2
-    dest: ~/.gnupg/gpg-agent.conf
+    dest: "{{ user_home }}/.gnupg/gpg-agent.conf"
     mode: "0600"
   notify: Reload gpg-agent
 

@@ -31,32 +31,32 @@
   block:
     - name: Ensure ~/.local/bin exists
       ansible.builtin.file:
-        path: ~/.local/bin
+        path: "{{ user_home }}/.local/bin"
         state: directory
         mode: "0755"
 
     - name: Download starship installer
       ansible.builtin.get_url:
         url: https://starship.rs/install.sh
-        dest: /tmp/starship_install.sh
+        dest: "{{ tmp_dir }}/starship_install.sh"
         mode: "0755"
 
     - name: Execute starship installer
       ansible.builtin.shell: |
         set -o pipefail
-        /tmp/starship_install.sh -y -b ~/.local/bin
+        {{ tmp_dir }}/starship_install.sh -y -b ~/.local/bin
       args:
-        creates: ~/.local/bin/starship
+        creates: "{{ user_home }}/.local/bin/starship"
         executable: /bin/bash
 
 - name: Create starship config directory
   ansible.builtin.file:
-    path: ~/.config
+    path: "{{ user_home }}/.config"
     state: directory
     mode: "0755"
 
 - name: Symlink starship config
   ansible.builtin.file:
     src: "{{ playbook_dir }}/../roles/starship/files/starship.toml"
-    dest: ~/.config/starship.toml
+    dest: "{{ user_home }}/.config/starship.toml"
     state: link
