@@ -1,5 +1,11 @@
 ---
+- name: Install neovim with pkg (Termux)
+  when: is_termux
+  ansible.builtin.command: pkg install -y neovim
+  changed_when: false
+
 - name: Install neovim from package manager
+  when: not is_termux
   become: "{{ should_become }}"
   ansible.builtin.package:
     name: neovim

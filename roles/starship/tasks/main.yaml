@@ -5,8 +5,13 @@
     name: starship
     state: present
 
+- name: Install starship with pkg (Termux)
+  when: is_termux
+  ansible.builtin.command: pkg install -y starship
+  changed_when: false
+
 - name: Install starship from package manager (Linux)
-  when: not is_mac
+  when: not is_mac and not is_termux
   become: "{{ should_become }}"
   ansible.builtin.package:
     name: starship

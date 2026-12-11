@@ -1,5 +1,13 @@
 ---
+- name: Install tools with pkg (Termux)
+  when: is_termux
+  ansible.builtin.command: pkg install -y which gnupg {{ packages_list | map(attribute='pm_name') | join(' ') }}
+  register: packages_pm_result
+  changed_when: "'Setting up' in packages_pm_result.stdout"
+  failed_when: false
+
 - name: Install tools from system package manager
+  when: not is_termux
   become: "{{ should_become }}"
   ansible.builtin.package:
     name: "{{ packages_list | map(attribute='pm_name') | list }}"
@@ -26,7 +34,7 @@
          | list }}
 
 - name: Install Rust toolchain (needed for cargo fallbacks)
-  when: packages_cargo_fallbacks | length > 0
+  when: packages_cargo_fallbacks | length > 0 and not is_termux
   ansible.builtin.include_role:
     name: language_managers
     tasks_from: rust.yaml

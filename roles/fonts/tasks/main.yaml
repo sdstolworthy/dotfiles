@@ -59,7 +59,7 @@
             state: absent
 
 - name: Install FiraCode Nerd Font (Linux)
-  when: not is_mac
+  when: not is_mac and not is_termux
   block:
     - name: Install unzip and fontconfig
       become: "{{ should_become }}"
@@ -119,7 +119,7 @@
       failed_when: false
 
 - name: Install Monaspace Nerd Font (Linux)
-  when: not is_mac
+  when: not is_mac and not is_termux
   block:
     - name: Create Monaspace fonts directory
       become: "{{ should_become }}"
@@ -169,3 +169,41 @@
         path: "{{ tmp_dir }}/Monaspace.zip"
         state: absent
       failed_when: false
+
+- name: Install FiraCode Nerd Font as Termux font
+  when: is_termux
+  block:
+    - name: Check if Termux font already installed
+      ansible.builtin.stat:
+        path: "{{ user_home }}/.termux/font.ttf"
+      register: fonts_termux_check
+
+    - name: Download and install Termux font
+      when: not fonts_termux_check.stat.exists
+      block:
+        - name: Create .termux directory
+          ansible.builtin.file:
+            path: "{{ user_home }}/.termux"
+            state: directory
+            mode: "0700"
+
+        - name: Download FiraCode Nerd Font
+          ansible.builtin.get_url:
+            url: "{{ fonts_firacode_url }}"
+            dest: "{{ tmp_dir }}/FiraCode.zip"
+            mode: "0644"
+
+        - name: Extract FiraCode Nerd Font Mono as Termux font
+          ansible.builtin.shell: |
+            unzip -p "{{ tmp_dir }}/FiraCode.zip" FiraCodeNerdFontMono-Regular.ttf > "{{ user_home }}/.termux/font.ttf"
+          changed_when: true
+
+        - name: Reload Termux settings
+          ansible.builtin.command: termux-reload-settings
+          changed_when: true
+          failed_when: false
+
+        - name: Cleanup downloaded zip
+          ansible.builtin.file:
+            path: "{{ tmp_dir }}/FiraCode.zip"
+            state: absent

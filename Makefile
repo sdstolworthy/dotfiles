@@ -1,5 +1,10 @@
 # Only ask for sudo password on Linux if not NOPASSWD
-ifeq ($(shell uname -s),Darwin)
+ifdef TERMUX_VERSION
+	# Termux: no sudo, and ~ in remote_tmp resolves outside the app sandbox
+	ASK_BECOME =
+	export ANSIBLE_REMOTE_TMP := $(HOME)/.ansible/tmp
+	export ANSIBLE_LOCAL_TEMP := $(HOME)/.ansible/tmp
+else ifeq ($(shell uname -s),Darwin)
 	ASK_BECOME =
 else ifneq ($(shell sudo -n true 2>/dev/null && echo yes),yes)
 	ASK_BECOME = -K

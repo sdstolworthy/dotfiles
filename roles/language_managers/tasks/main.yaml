@@ -3,6 +3,13 @@
   ansible.builtin.include_tasks: mise.yaml
   tags: [mise, nodejs, deno]
 
+- name: Install rust with pkg (Termux)
+  when: is_termux
+  ansible.builtin.command: pkg install -y rust
+  changed_when: false
+  tags: [rust, cargo]
+
 - name: Include rust tasks
+  when: not is_termux
   ansible.builtin.include_tasks: rust.yaml
   tags: [rust, cargo]

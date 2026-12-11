@@ -1,2 +1,2 @@
 ---
-workplace_directory_workplace_dir: "{{ is_mac | ternary(user_home ~ '/workplace', '/workplace') }}"
+workplace_directory_workplace_dir: "{{ (is_mac or is_termux) | ternary(user_home ~ '/workplace', '/workplace') }}"
